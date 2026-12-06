@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر الكلمات الإنجليزية</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:25px;color:#172554}
+.container{max-width:1100px;margin:auto;background:white;padding:25px;border-radius:14px}
+h1{text-align:center}
+input{padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:5px;box-sizing:border-box}
+.form{display:flex;flex-wrap:wrap;gap:5px}
+.form input{flex:1;min-width:140px}
+button{padding:11px 16px;border:0;border-radius:7px;background:#2563eb;color:white;cursor:pointer;margin:3px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #cbd5e1;padding:12px;text-align:center}
+th{background:#172554;color:white}
+tr:nth-child(even){background:#f8fafc}
+.done{background:#dcfce7}
+.delete{background:#dc2626}
+.edit{background:#64748b}
+.search{width:100%;margin-top:15px}
+@media(max-width:600px){.container{padding:10px;overflow-x:auto}table{min-width:650px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📚 دفتر الكلمات الإنجليزية</h1>
+<p>سجل كلماتك الإنجليزية وتابع حفظك لها.</p>
+
+<div class="form">
+<input id="word" placeholder="English word">
+<input id="meaning" placeholder="المعنى بالعربي">
+<input id="notes" placeholder="ملاحظات">
+<button onclick="addWord()">إضافة كلمة +</button>
+</div>
+
+<input class="search" id="search" placeholder="ابحث عن كلمة..." oninput="showWords()">
+
+<table>
+<thead>
+<tr>
+<th>التاريخ</th>
+<th>الكلمة الإنجليزية</th>
+<th>المعنى بالعربي</th>
+<th>ملاحظات</th>
+<th>تم الحفظ</th>
+<th>تعديل / حذف</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+
+<script>
+let words=JSON.parse(localStorage.getItem("myWords")||"[]");
+let editIndex=-1;
+
+function save(){
+localStorage.setItem("myWords",JSON.stringify(words));
+showWords();
+}
+
+function addWord(){
+let word=document.getElementById("word").value.trim();
+let meaning=document.getElementById("meaning").value.trim();
+let notes=document.getElementById("notes").value.trim();
+if(!word||!meaning){alert("اكتب الكلمة والمعنى أولاً");return;}
+if(editIndex>=0){
+words[editIndex].word=word;
+words[editIndex].meaning=meaning;
+words[editIndex].notes=notes;
+editIndex=-1;
+}else{
+words.push({date:new Date().toLocaleDateString("en-GB"),word,meaning,notes,done:false});
+}
+document.getElementById("word").value="";
+document.getElementById("meaning").value="";
+document.getElementById("notes").value="";
+save();
+}
+
+function showWords(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("list").innerHTML="";
+words.forEach((w,i)=>{
+if(!(w.word+" "+w.meaning+" "+w.notes).toLowerCase().includes(q))return;
+let tr=document.createElement("tr");
+if(w.done)tr.className="done";
+[w.date,w.word,w.meaning,w.notes].forEach(value=>{
+let td=document.createElement("td");
+td.textContent=value;
+tr.appendChild(td);
+});
+let check=document.createElement("td");
+let box=document.createElement("input");
+box.type="checkbox";
+box.checked=w.done;
+box.onchange=()=>{w.done=box.checked;save();};
+check.appendChild(box);
+tr.appendChild(check);
+let actions=document.createElement("td");
+let edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="تعديل";
+edit.onclick=()=>{
+document.getElementById("word").value=w.word;
+document.getElementById("meaning").value=w.meaning;
+document.getElementById("notes").value=w.notes;
+editIndex=i;
+window.scrollTo(0,0);
+};
+let del=document.createElement("button");
+del.className="delete";
+del.textContent="حذف";
+del.onclick=()=>{
+if(confirm("هل تريد حذف الكلمة؟")){
+words.splice(i,1);save();
+}
+};
+actions.append(edit,del);
+tr.appendChild(actions);
+document.getElementById("list").appendChild(tr);
+});
+}
+showWords();
+</script>
+</body>
+</html>
